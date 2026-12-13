@@ -76,6 +76,21 @@ public class RewardItemPatch {
         }
     }
 
+    // identifyColor crashes if the incoming text is just the literal '#'
+    @SpirePatch(clz = FontHelper.class, method="identifyColor")
+    public static class PreventCrash
+    {
+        @SpirePrefixPatch
+        public static SpireReturn<Color> prefix(String word)
+        {
+            if(word == null || word.length() < 2)
+            {
+                return SpireReturn.Return(Color.WHITE);
+            }
+            return SpireReturn.Continue();
+        }
+    }
+
     @SpirePatch(clz = RewardItem.class, method = "claimReward")
     public static class ClaimRewardPatch {
 
